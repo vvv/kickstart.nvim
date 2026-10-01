@@ -220,6 +220,7 @@ vim.keymap.set({ 'n', 'v' }, '<leader>yP', function()
     local e = vim.fn.getpos('.')[2]
     if s > e then s, e = e, s end
     result = path .. ':' .. s .. (s ~= e and ('-' .. e) or '')
+    vim.api.nvim_feedkeys(vim.keycode '<Esc>', 'n', false)
   end
   vim.fn.setreg('+', result)
   vim.notify('Copied: ' .. result)
