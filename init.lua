@@ -164,6 +164,25 @@ vim.o.inccommand = 'split'
 -- See `:help 'confirm'`
 vim.o.confirm = true
 
+-- [[ Ukrainian "ЙЦУКЕН" layout (macOS "Ukrainian - Legacy") ]]
+--  Translate Cyrillic keystrokes back to the Latin key they sit on, so
+--  Normal/Visual/Operator-pending commands work without switching layout.
+--  See `:help 'langmap'`.
+--  NOTE: by default this does NOT translate keys that follow <leader> in
+--  custom mappings (see `:help 'langnoremap'`). <leader> itself is <Space>,
+--  which is the same on both layouts, but e.g. `<leader>yp` typed on the
+--  Cyrillic layout sends `<Space>нз` and won't fire. For full coverage of
+--  custom and plugin mappings, add Wansmer/langmapper.nvim.
+--
+--  Letter keys only (identical on the "Legacy" and "PC" variants):
+vim.opt.langmap =
+  'ЙЦУКЕНГШЩЗФІВАПРОЛДЯЧСМИТЬ;QWERTYUIOPASDFGHJKLZXCVBNM,'
+  .. 'йцукенгшщзфівапролдячсмить;qwertyuiopasdfghjklzxcvbnm'
+  -- Optional bracket/punctuation keys. These positions DIFFER between the
+  -- "Legacy" and "PC" variants, so verify them in the macOS Keyboard Viewer
+  -- before uncommenting (targets `;` and `,` must stay backslash-escaped):
+  .. ",х[,Х{,ї],Ї},ж\\;,Ж:,є',Є\",б\\,,Б<,ю.,Ю>"
+
 -- XXX
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "cpp", "c" },
