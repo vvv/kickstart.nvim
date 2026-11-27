@@ -174,14 +174,21 @@ vim.o.confirm = true
 --  Cyrillic layout sends `<Space>нз` and won't fire. For full coverage of
 --  custom and plugin mappings, add Wansmer/langmapper.nvim.
 --
---  Letter keys only (identical on the "Legacy" and "PC" variants):
-vim.opt.langmap =
-  'ЙЦУКЕНГШЩЗФІВАПРОЛДЯЧСМИТЬ;QWERTYUIOPASDFGHJKLZXCVBNM,'
-  .. 'йцукенгшщзфівапролдячсмить;qwertyuiopasdfghjklzxcvbnm'
-  -- Optional bracket/punctuation keys. These positions DIFFER between the
-  -- "Legacy" and "PC" variants, so verify them in the macOS Keyboard Viewer
-  -- before uncommenting (targets `;` and `,` must stay backslash-escaped):
-  .. ",х[,Х{,ї],Ї},ж\\;,Ж:,є',Є\",б\\,,Б<,ю.,Ю>"
+--  Letters plus the verified "Ukrainian - Legacy" punctuation. uk_esc()
+--  escapes the chars that are special in 'langmap' (; , . " | backslash).
+--  The '/' key is omitted -- its output was not verified.
+local function uk_esc(s)
+  return vim.fn.escape(s, [[;,."|\]])
+end
+-- Top string: physical US keys. Bottom: what "Ukrainian - Legacy" emits.
+local uk_en        = [==[`qwertyuiop[]asdfghjkl;'zxcvbnm,.\]==]
+local uk_cyr       = [==['йцукенгшщзхїфивапролджєячсмітьбюґ]==]
+local uk_en_shift  = [==[~QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>|]==]
+local uk_cyr_shift = [==[~ЙЦУКЕНГШЩЗХЇФИВАПРОЛДЖЄЯЧСМІТЬБЮҐ]==]
+vim.opt.langmap = vim.fn.join({
+  uk_esc(uk_cyr_shift) .. ';' .. uk_esc(uk_en_shift),
+  uk_esc(uk_cyr) .. ';' .. uk_esc(uk_en),
+}, ',')
 
 -- XXX
 vim.api.nvim_create_autocmd("FileType", {
@@ -311,6 +318,40 @@ rtp:prepend(lazypath)
 --
 -- NOTE: Here is where you install your plugins.
 require('lazy').setup({
+  { -- Ukrainian (ЙЦУКЕН) layout: mirror every keymap so <leader>-bindings work.
+    -- Loads before all other plugins and wraps vim.keymap.set, so plugin and
+    -- kickstart mappings get a Cyrillic twin automatically. The automapping()
+    -- call at the very end of this file covers the keymaps that are set
+    -- directly in init.lua above (before lazy loads this plugin).
+    'Wansmer/langmapper.nvim',
+    lazy = false,
+    priority = 1, -- highest: load first, before any mapping is registered
+    config = function()
+      require('langmapper').setup {
+        hack_keymap = true,
+        -- Handle ONLY Ukrainian, not langmapper's bundled Russian fallback.
+        -- Also: do NOT set a global default_layout -- 'ru' relies on the
+        -- bundled one, and overriding it globally broke 'ru' with E475.
+        use_layouts = { 'uk' },
+        layouts = {
+          uk = {
+            -- Only used for runtime layout auto-detection via the optional
+            -- 'im-select' CLI; ignored if im-select is not installed. If you
+            -- do install it, run im-select with the layout active for the id.
+            id = 'com.apple.keylayout.Ukrainian',
+            -- English reference for THIS layout only (per-layout override),
+            -- so the bundled GLOBAL default_layout stays intact for 'ru'.
+            -- Shift row then unshifted row; same length (68) as `layout`.
+            default_layout = [==[~QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>|`qwertyuiop[]asdfghjkl;'zxcvbnm,.\]==],
+            -- Positional 1:1 remap of default_layout above, verified for
+            -- "Ukrainian - Legacy": backtick emits an apostrophe, backslash ґ.
+            layout = [==[~ЙЦУКЕНГШЩЗХЇФИВАПРОЛДЖЄЯЧСМІТЬБЮҐ'йцукенгшщзхїфивапролджєячсмітьбюґ]==],
+          },
+        },
+      }
+    end,
+  },
+
   -- NOTE: Plugins can be added via a link or github org/name. To run setup automatically, use `opts = {}`
   { 'NMAC427/guess-indent.nvim', opts = {} },
 
@@ -1043,6 +1084,11 @@ require('lazy').setup({
     },
   },
 })
+
+-- Ukrainian layout: translate the keymaps that were set directly in this file
+-- above (before lazy loaded langmapper). Must stay at the very end, after all
+-- mappings have been registered. See `:help langmapper` / the plugin's README.
+require('langmapper').automapping { global = true, buffer = true }
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
