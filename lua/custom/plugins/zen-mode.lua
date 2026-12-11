@@ -2,14 +2,10 @@
 --
 -- :help zen-mode.nvim.txt
 
-return {
-  "folke/zen-mode.nvim",
-  opts = {
-    -- your configuration comes here
-    -- or leave it empty to use the default settings
-    -- refer to the configuration section below
-  },
-  config = function()
-    vim.keymap.set('n', '<leader>z', ':ZenMode<CR>', { noremap = true, silent = true, desc = 'Toggle [Z]en mode' })
-  end,
-}
+vim.pack.add { 'https://github.com/folke/zen-mode.nvim' }
+
+-- Leave the table empty to use the default settings; see the plugin's README
+-- for the configuration options.
+require('zen-mode').setup {}
+
+vim.keymap.set('n', '<leader>z', ':ZenMode<CR>', { noremap = true, silent = true, desc = 'Toggle [Z]en mode' })

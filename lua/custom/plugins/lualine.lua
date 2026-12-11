@@ -1,13 +1,12 @@
 -- Neovim statusline
 -- See `:help lualine.txt`
 
-return {
-  'nvim-lualine/lualine.nvim',
-  opts = {
-    options = {
-      icons_enabled = false,
-      component_separators = '|',
-      section_separators = '',
-    },
+vim.pack.add { 'https://github.com/nvim-lualine/lualine.nvim' }
+
+require('lualine').setup {
+  options = {
+    icons_enabled = false,
+    component_separators = '|',
+    section_separators = '',
   },
 }

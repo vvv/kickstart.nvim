@@ -9,6 +9,4 @@
 
 vim.g.copilot_assume_mapped = true
 
-return {
-  'github/copilot.vim',
-}
+vim.pack.add { 'https://github.com/github/copilot.vim' }

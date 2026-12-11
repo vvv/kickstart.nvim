@@ -10,10 +10,9 @@
 --
 -- See `:help gitlinker.txt`.
 
-return {
-  'ruifm/gitlinker.nvim',
-  dependencies = 'nvim-lua/plenary.nvim',
-  config = function()
-    require('gitlinker').setup()
-  end,
+vim.pack.add {
+  'https://github.com/nvim-lua/plenary.nvim',
+  'https://github.com/ruifm/gitlinker.nvim',
 }
+
+require('gitlinker').setup()
